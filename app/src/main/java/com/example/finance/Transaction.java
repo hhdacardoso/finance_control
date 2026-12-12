@@ -1,0 +1,54 @@
+package com.example.finance;
+
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+
+public class Transaction {
+    private float value;
+    private String description;
+    private Category category;
+    private LocalDateTime date;
+
+    private static final DateTimeFormatter FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+
+    public Transaction(float value, Category category){
+        this(value, null, category, LocalDateTime.now());
+    }
+
+    public Transaction(float value, String description, Category category){
+        this(value, description, category, LocalDateTime.now());
+    }
+
+    // To manually add a transaction that happened before
+    public Transaction(float value, Category category, LocalDateTime date){
+        this(value, null, category, date);
+    }
+
+    // To manually add a transaction that happened before
+    public Transaction(float value, String description, Category category, LocalDateTime date){
+        if (value <= 0) {
+            throw new IllegalArgumentException("O valor deve ser maior que zero.");
+        }
+
+        if (category == null) {
+            throw new IllegalArgumentException("A categoria é obrigatória.");
+        }
+
+        this.value = value;
+        this.category = category;
+        this.description = description;
+        this.date = date;
+    }
+
+    public float getValue() { return value; }
+    public String getDescription() { return description; }
+    public Category getCategory() { return category; }
+    public LocalDateTime getDateTime() { return date; }
+
+    @Override
+    public String toString() {
+        String desc = (description == null || description.isBlank()) ? "" : " - " + description;
+        return String.format("[%s] R$ %.2f -> %s%s",
+                date.format(FORMAT), value, category.getName(), desc);
+    }
+}
