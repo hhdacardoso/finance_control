@@ -27,6 +27,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+import android.content.Intent;
+
 public class MainActivity extends AppCompatActivity {
 
     private static final NumberFormat CURRENCY =
@@ -69,6 +71,9 @@ public class MainActivity extends AppCompatActivity {
         // A tela é atualizada automaticamente sempre que o banco mudar
         repository.observeAll().observe(this, entities ->
                 refreshScreen(ExpenseRepository.toTransactions(entities)));
+
+        findViewById(R.id.navNewExpense).setOnClickListener(v ->
+                startActivity(new Intent(this, AddExpenseActivity.class)));
     }
 
     // Recalcula total, gráfico e lista a partir dos gastos do banco
