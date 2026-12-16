@@ -11,20 +11,22 @@ public class Transaction {
 
     private static final DateTimeFormatter FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
+    // Valor, Categoria
     public Transaction(float value, Category category){
         this(value, null, category, LocalDateTime.now());
     }
 
+    // Valor, Descrição, Categoria
     public Transaction(float value, String description, Category category){
         this(value, description, category, LocalDateTime.now());
     }
 
-    // To manually add a transaction that happened before
+    // Valor, Categoria, Data e Hora
     public Transaction(float value, Category category, LocalDateTime date){
         this(value, null, category, date);
     }
 
-    // To manually add a transaction that happened before
+    // Valor, Descrição, Categoria, Data e Hora
     public Transaction(float value, String description, Category category, LocalDateTime date){
         if (value <= 0) {
             throw new IllegalArgumentException("O valor deve ser maior que zero.");

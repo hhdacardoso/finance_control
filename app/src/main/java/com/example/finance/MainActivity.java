@@ -1,9 +1,9 @@
-package com.example.finance; // AJUSTE para o package do seu projeto
+package com.example.finance;
 
 import android.graphics.Color;
 import android.os.Bundle;
-import android.widget.TextView;
 import android.view.View;
+import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -20,10 +20,8 @@ import com.github.mikephil.charting.data.PieEntry;
 import com.github.mikephil.charting.utils.ColorTemplate;
 
 import java.text.NumberFormat;
-import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -34,7 +32,6 @@ public class MainActivity extends AppCompatActivity {
     private static final NumberFormat CURRENCY =
             NumberFormat.getCurrencyInstance(Locale.forLanguageTag("pt-BR"));
 
-    private User user;
     private ExpenseAdapter adapter;
     private PieChart pieChart;
     private TextView tvMonthTotal;
@@ -45,11 +42,9 @@ public class MainActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
 
-        // Ajusta a tela para não ficar embaixo da barra de status/navegação.
-        // O root do activity_main.xml tem o id "main".
+        // Margem de 16dp somada ao espaço das barras do sistema
         View root = findViewById(R.id.main);
-        int pad = (int) (16 * getResources().getDisplayMetrics().density); // 16dp em pixels
-
+        int pad = (int) (16 * getResources().getDisplayMetrics().density);
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, windowInsets) -> {
             Insets bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(bars.left + pad, bars.top + pad, bars.right + pad, bars.bottom + pad);
@@ -60,20 +55,26 @@ public class MainActivity extends AppCompatActivity {
         tvMonthTotal = findViewById(R.id.tvMonthTotal);
         RecyclerView rvExpenses = findViewById(R.id.rvExpenses);
 
-        // Dados de exemplo (por enquanto os gastos ficam só em memória)
-        user = createSampleUser();
-
-        adapter = new ExpenseAdapter(sortedByNewest(user.getTransactions()));
+        adapter = new ExpenseAdapter(new ArrayList<>());
         rvExpenses.setLayoutManager(new LinearLayoutManager(this));
         rvExpenses.setAdapter(adapter);
-
         setupPieChart();
-        refreshScreen();
+
+        ExpenseRepository repository = new ExpenseRepository(this);
+
+        // TEMPORÁRIO: gastos de exemplo, só inseridos se o banco estiver vazio.
+        // Remova esta linha quando a tela de cadastro estiver pronta.
+        repository.seedSampleDataIfEmpty();
+
+        // A tela é atualizada automaticamente sempre que o banco mudar
+        repository.observeAll().observe(this, entities ->
+                refreshScreen(ExpenseRepository.toTransactions(entities)));
     }
 
-    // Recalcula total, gráfico e lista. Chame de novo sempre que os gastos mudarem.
-    private void refreshScreen() {
-        List<Transaction> monthTransactions = filterCurrentMonth(user.getTransactions());
+    // Recalcula total, gráfico e lista a partir dos gastos do banco
+    // (a lista já chega ordenada do mais recente para o mais antigo)
+    private void refreshScreen(List<Transaction> allTransactions) {
+        List<Transaction> monthTransactions = filterCurrentMonth(allTransactions);
 
         float monthTotal = 0;
         for (Transaction t : monthTransactions) {
@@ -82,7 +83,7 @@ public class MainActivity extends AppCompatActivity {
         tvMonthTotal.setText(CURRENCY.format(monthTotal));
 
         updatePieChart(monthTransactions);
-        adapter.setItems(sortedByNewest(user.getTransactions()));
+        adapter.setItems(allTransactions);
     }
 
     private List<Transaction> filterCurrentMonth(List<Transaction> all) {
@@ -96,16 +97,10 @@ public class MainActivity extends AppCompatActivity {
         return result;
     }
 
-    private List<Transaction> sortedByNewest(List<Transaction> all) {
-        List<Transaction> copy = new ArrayList<>(all);
-        copy.sort(Comparator.comparing(Transaction::getDateTime).reversed());
-        return copy;
-    }
-
     private void setupPieChart() {
         pieChart.getDescription().setEnabled(false);
         pieChart.getLegend().setEnabled(false);
-        pieChart.setDrawEntryLabels(false);   // o gráfico é pequeno, sem rótulos nas fatias
+        pieChart.setDrawEntryLabels(false);
         pieChart.setDrawHoleEnabled(true);
         pieChart.setHoleRadius(45f);
         pieChart.setHoleColor(Color.TRANSPARENT);
@@ -114,7 +109,6 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void updatePieChart(List<Transaction> monthTransactions) {
-        // Soma por categoria
         Map<String, Float> totalsByCategory = new LinkedHashMap<>();
         for (Transaction t : monthTransactions) {
             String name = t.getCategory().getName();
@@ -138,23 +132,5 @@ public class MainActivity extends AppCompatActivity {
 
         pieChart.setData(new PieData(dataSet));
         pieChart.invalidate();
-    }
-
-    // Dados de teste: remova quando o cadastro de gastos estiver pronto
-    private User createSampleUser() {
-        User u = new User();
-        u.setName("Maria");
-
-        Category food = new Food();
-        Category transport = new Transport();
-        LocalDateTime now = LocalDateTime.now();
-
-        u.addTransaction(new Transaction(25.50f, food));
-        u.addTransaction(new Transaction(48.90f, "Gasolina", transport, now.minusHours(3)));
-        u.addTransaction(new Transaction(120.00f, "Supermercado", food, now.minusHours(20)));
-        u.addTransaction(new Transaction(9.80f, "Volta da faculdade", transport, now.minusHours(30)));
-        // Mês passado: aparece na lista, mas não entra no total nem no gráfico
-        u.addTransaction(new Transaction(300.00f, "Compra do mês passado", food, now.minusMonths(1)));
-        return u;
     }
 }
