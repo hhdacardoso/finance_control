@@ -8,6 +8,7 @@ public class Transaction {
     private String description;
     private Category category;
     private LocalDateTime date;
+    private long transactionID;
 
     private static final DateTimeFormatter FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
@@ -42,10 +43,16 @@ public class Transaction {
         this.date = date;
     }
 
+    public Transaction(long transactionID, float value, String description, Category category, LocalDateTime date){
+        this(value, description, category, date);
+        this.transactionID = transactionID;
+    }
+
     public float getValue() { return value; }
     public String getDescription() { return description; }
     public Category getCategory() { return category; }
     public LocalDateTime getDateTime() { return date; }
+    public long getTransactionID() {return transactionID; }
 
     @Override
     public String toString() {

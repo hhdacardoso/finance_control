@@ -40,17 +40,17 @@ public class ExpenseRepository {
 
     public static ExpenseEntity toEntity(Transaction t) {
         long cents = Math.round(t.getValue() * 100f);
-        long millis = t.getDateTime()
-                .atZone(ZoneId.systemDefault())
-                .toInstant()
-                .toEpochMilli();
-        return new ExpenseEntity(cents, t.getDescription(), t.getCategory().getName(), millis);
+        long millis = t.getDateTime().atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
+        ExpenseEntity entity = new ExpenseEntity(cents, t.getDescription(), t.getCategory().getName(), millis);
+        entity.id = t.getTransactionID();  // 0 → o Room gera o ID; diferente de 0 → identifica o registro existente
+        return entity;
     }
 
     public static Transaction toTransaction(ExpenseEntity e) {
         LocalDateTime dateTime = LocalDateTime.ofInstant(
                 Instant.ofEpochMilli(e.dateTimeMillis), ZoneId.systemDefault());
         return new Transaction(
+                e.id,                                  // ← agora o ID vem junto
                 e.valueCents / 100f,
                 e.description,
                 CategoryFactory.fromName(e.categoryName),

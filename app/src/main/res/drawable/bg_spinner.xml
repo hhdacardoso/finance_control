@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Borda arredondada, igual aos campos de texto -->
+    <item android:drawable="@drawable/bg_input" />
+
+    <!-- Seta do menu suspenso -->
+    <item
+        android:width="24dp"
+        android:height="24dp"
+        android:drawable="@drawable/ic_arrow_drop_down"
+        android:end="12dp"
+        android:gravity="end|center_vertical" />
+
+</layer-list>
