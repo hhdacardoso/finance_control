@@ -117,9 +117,9 @@
             android:layout_height="32dp"
             android:background="#33808080" />
 
-        <!-- Placeholder 1 -->
+        <!-- Editar -->
         <LinearLayout
-            android:id="@+id/navPlaceholder1"
+            android:id="@+id/navEdit"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -133,15 +133,13 @@
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:importantForAccessibility="no"
-                android:src="@drawable/ic_close" />
+                android:src="@drawable/ic_edit" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="Placeholder"
+                android:text="Editar"
                 android:textSize="11sp" />
         </LinearLayout>
 
