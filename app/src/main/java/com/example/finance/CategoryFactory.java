@@ -13,15 +13,21 @@ import java.util.List;
 public class CategoryFactory {
 
     public static List<String> getAvailableNames() {
-        return Arrays.asList("Food", "Transport");
+        return Arrays.asList("Alimentação", "Transporte", "Lazer", "Saúde", "Outros");
     }
 
     public static Category fromName(String name) {
         switch (name) {
-            case "Food":
+            case "Alimentação":
                 return new Food();
-            case "Transport":
+            case "Transporte":
                 return new Transport();
+            case "Lazer":
+                return new Leisure();
+            case "Saúde":
+                return new Health();
+            case "Outros":
+                return new Others();
             default:
                 throw new IllegalArgumentException("Categoria desconhecida: " + name);
         }
