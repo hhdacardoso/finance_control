@@ -36,8 +36,11 @@ public class ExpenseRepository {
         EXECUTOR.execute(() -> dao.insert(toEntity(transaction)));
     }
 
-    // ---------- Conversões ----------
+    public void delete(long id) {
+        EXECUTOR.execute(() -> dao.deleteById(id));
+    }
 
+    // ---------- Conversões ----------
     public static ExpenseEntity toEntity(Transaction t) {
         long cents = Math.round(t.getValue() * 100f);
         long millis = t.getDateTime().atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
@@ -65,26 +68,5 @@ public class ExpenseRepository {
             }
         }
         return result;
-    }
-
-    // ---------- TEMPORÁRIO ----------
-    // Remover quando adicionar a tela de inserção de gastos
-    public void seedSampleDataIfEmpty() {
-        EXECUTOR.execute(() -> {
-            if (dao.count() > 0) {
-                return;
-            }
-            Category food = new Food();
-            Category transport = new Transport();
-            LocalDateTime now = LocalDateTime.now();
-
-            List<ExpenseEntity> samples = new ArrayList<>();
-            samples.add(toEntity(new Transaction(25.50f, food)));
-            samples.add(toEntity(new Transaction(48.90f, "Gasolina", transport, now.minusHours(3))));
-            samples.add(toEntity(new Transaction(120.00f, "Supermercado", food, now.minusHours(20))));
-            samples.add(toEntity(new Transaction(9.80f, "Volta da faculdade", transport, now.minusHours(30))));
-            samples.add(toEntity(new Transaction(300.00f, "Compra do mês passado", food, now.minusMonths(1))));
-            dao.insertAll(samples);
-        });
     }
 }

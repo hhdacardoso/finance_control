@@ -23,4 +23,7 @@ public interface ExpenseDao {
 
     @Query("SELECT COUNT(*) FROM expenses")
     int count();
+
+    @Query("DELETE FROM expenses WHERE id = :id")
+    void deleteById(long id);
 }

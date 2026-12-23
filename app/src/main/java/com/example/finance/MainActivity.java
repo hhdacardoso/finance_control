@@ -1,11 +1,14 @@
 package com.example.finance;
 
+import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -27,8 +30,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-import android.content.Intent;
-
 public class MainActivity extends AppCompatActivity {
 
     private static final NumberFormat CURRENCY =
@@ -37,6 +38,9 @@ public class MainActivity extends AppCompatActivity {
     private ExpenseAdapter adapter;
     private PieChart pieChart;
     private TextView tvMonthTotal;
+
+    // true enquanto o modo de edição (botões "-") está ligado
+    private boolean editMode = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -64,16 +68,33 @@ public class MainActivity extends AppCompatActivity {
 
         ExpenseRepository repository = new ExpenseRepository(this);
 
-        // TEMPORÁRIO: gastos de exemplo, só inseridos se o banco estiver vazio.
-        // Remova esta linha quando a tela de cadastro estiver pronta.
-        repository.seedSampleDataIfEmpty();
-
         // A tela é atualizada automaticamente sempre que o banco mudar
         repository.observeAll().observe(this, entities ->
                 refreshScreen(ExpenseRepository.toTransactions(entities)));
 
+        // Menu inferior: Novo Gasto
         findViewById(R.id.navNewExpense).setOnClickListener(v ->
                 startActivity(new Intent(this, AddExpenseActivity.class)));
+
+        // Excluir gasto (botão "-" do modo de edição), com confirmação
+        adapter.setOnDeleteClickListener(transaction ->
+                new AlertDialog.Builder(this)
+                        .setTitle("Excluir gasto?")
+                        .setMessage("Esta ação não pode ser desfeita.")
+                        .setNegativeButton("Cancelar", null)
+                        .setPositiveButton("Excluir", (dialog, which) ->
+                                repository.delete(transaction.getTransactionID()))
+                        .show());
+
+        // Menu inferior: Editar liga/desliga o modo de edição
+        TextView tvEditLabel = findViewById(R.id.tvEditLabel);
+        ImageView ivEditIcon = findViewById(R.id.ivEditIcon);
+        findViewById(R.id.navEdit).setOnClickListener(v -> {
+            editMode = !editMode;
+            adapter.setEditMode(editMode);
+            tvEditLabel.setText(editMode ? "Concluir" : "Editar");
+            ivEditIcon.setImageResource(editMode ? R.drawable.ic_check : R.drawable.ic_edit);
+        });
     }
 
     // Recalcula total, gráfico e lista a partir dos gastos do banco
